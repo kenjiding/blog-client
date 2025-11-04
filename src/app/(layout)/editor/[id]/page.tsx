@@ -18,18 +18,21 @@ const MdEditor = dynamic(() => import('react-markdown-editor-lite'), {
   ssr: false,
 });
 
-
-async function saveData(data: IArticle) {
+async function saveBlogData(data: IArticle) {
   const [err, res] = await catchError(http.post(`/article/create`, { data, ignore: true }));
+
   if (err) {
     if(err.status === 401) {
       let modalInstance: any = null;
+      const modalSuccessHandler = () => {
+        modalInstance && modalInstance.update({open: false})
+      }
       modalInstance = Modal.info({
         icon: null,
         maskClosable: true,
         className: styles.loginWrapper,
         width: '60%',
-        content: <Login onSuccess={() => modalInstance && modalInstance.update({open: false})}></Login>,
+        content: <Login onSuccess={modalSuccessHandler}></Login>,
         footer: null
       });
     }
@@ -44,7 +47,6 @@ const MarkdownEditor = ({params}: {
   }
 }) => {
   const [loading, setLoading] = useState(false);
-  const editorRef = useRef(null); // 创建一个引用
   const [form, setForm] = useState<IArticle>({
     text: '',
     title: '',
@@ -57,13 +59,13 @@ const MarkdownEditor = ({params}: {
   });
   const router = useRouter();
 
-  async function getData(id: number) {
+  async function getBlogArticalData(id: number) {
     const data = await http.get<IArticle>(`/article/get/${id}`);
     setForm(data);
   }
   
   useEffect(() => {
-    params.id && getData(params.id);
+    params.id && getBlogArticalData(params.id);
   }, [params.id]);
 
   const imageUploadFunction = (file: File, callback: (url: string) => void) => {
@@ -84,7 +86,7 @@ const MarkdownEditor = ({params}: {
   const save = async () => {
     setLoading(true);
     try {
-      await saveData(form);
+      await saveBlogData(form);
       message.success('success!')
       router.push(`/article/${params.id}`);
     } finally {

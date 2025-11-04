@@ -1,3 +1,6 @@
+/**
+ * 文字动画组件
+*/
 const ShinyText = ({ text = '', disabled = false, speed = 3, className = '' }) => {
   const animationDuration = `${speed}s`;
 

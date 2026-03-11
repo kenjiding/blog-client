@@ -1,7 +1,5 @@
 import ArticleCom from "@/components/article";
 import { typeData } from '@/configs/static-config';
-import logo from "@/assets/images/logo.png";
-import Image from "next/image";
 
 export default async function Blog() {
   return <div className="md:flex md:p-10">
